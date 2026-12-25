@@ -1,0 +1,34 @@
+{
+  "name": "ClipStack — Clipboard Manager",
+  "short_name": "ClipStack",
+  "description": "Keep, search, pin, and organize multiple copied items on your iPhone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F3F5F7",
+  "theme_color": "#0E7490",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "add",
+      "url": "url"
+    }
+  }
+}

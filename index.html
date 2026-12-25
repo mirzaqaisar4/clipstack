@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>ClipStack — iPhone Clipboard Manager</title>
+  <meta name="description" content="A fast, private, installable iPhone clipboard manager. Save multiple copied items, pin favorites, organize with folders and tags, and capture via iOS Shortcuts." />
+  <meta name="theme-color" content="#0E7490" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0C1116" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ClipStack" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="ClipStack icon" class="brand-icon" />
+        <div class="brand-text">
+          <h1>ClipStack</h1>
+          <span id="clip-stats" class="clip-stats">0 clips</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="guide-btn" class="icon-btn" type="button" aria-label="Settings and iOS Shortcut guide" title="Setup & Backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <label class="search-box" for="search-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input id="search-input" type="search" placeholder="Search clips, links, or #tags..." autocomplete="off" enterkeyhint="search" />
+        <button id="clear-search" class="clear-search hidden" type="button" aria-label="Clear search">×</button>
+      </label>
+    </div>
+
+    <!-- Folders Strip -->
+    <nav class="folder-strip" aria-label="Folders">
+      <div id="folder-chips" class="folder-chips"></div>
+      <button id="add-folder-chip" class="folder-chip folder-chip-add" type="button" aria-label="Manage folders">
+        <span>+ Folder</span>
+      </button>
+    </nav>
+
+    <!-- Active Tag Filter Indicator -->
+    <div id="active-tag-bar" class="active-tag-bar hidden">
+      <span>Filtering by tag <strong id="active-tag-label"></strong></span>
+      <button id="clear-tag-btn" type="button">Clear</button>
+    </div>
+
+    <!-- Main Clip Feed -->
+    <main id="clip-feed" class="clip-feed" aria-live="polite"></main>
+
+    <!-- Sticky Bottom Action Dock -->
+    <footer class="bottom-dock">
+      <div class="dock-inner">
+        <button id="paste-btn" class="dock-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="4" rx="1"></rect>
+            <path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"></path>
+            <path d="M12 11v6M9 14h6"></path>
+          </svg>
+          <span>Paste Clip</span>
+        </button>
+        <button id="new-clip-btn" class="dock-secondary" type="button" aria-label="Write new clip" title="New clip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>New</span>
+        </button>
+        <button id="shortcut-dock-btn" class="dock-secondary" type="button" aria-label="iOS Shortcut guide" title="iOS Shortcut">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
+          </svg>
+          <span>Shortcut</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Clip Sheet -->
+  <div id="clip-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clip-modal-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="clip-modal-title">New Clip</h2>
+        <button class="sheet-close" data-close="clip-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="clip-form" class="sheet-body">
+        <input type="hidden" id="clip-id-input" />
+        <label class="field">
+          <span class="field-label">Clip Content</span>
+          <textarea id="clip-text-input" rows="5" placeholder="Paste or type text, URL, code, address, or snippet..." required></textarea>
+          <span id="clip-meta-count" class="field-hint">0 chars · 0 words</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Label <small>(optional)</small></span>
+          <input id="clip-title-input" type="text" placeholder="e.g., Home Wi-Fi, Meeting Link, Email Signature" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Folder</span>
+            <select id="clip-folder-select"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Tags <small>(comma-separated)</small></span>
+            <input id="clip-tags-input" type="text" placeholder="work, reply, id" />
+          </label>
+        </div>
+        <label class="toggle-row">
+          <span>Pin to Favorites</span>
+          <input id="clip-pin-input" type="checkbox" class="ios-switch" />
+        </label>
+        <div class="sheet-actions">
+          <button id="clip-delete-btn" class="btn btn-danger hidden" type="button">Delete</button>
+          <div class="spacer"></div>
+          <button id="clip-save-copy-btn" class="btn btn-secondary" type="button">Save & Copy</button>
+          <button class="btn btn-primary" type="submit">Save Clip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fallback Paste Sheet (when Safari denies direct clipboard read) -->
+  <div id="fallback-paste-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fallback-paste-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="fallback-paste-title">Paste from iPhone Clipboard</h2>
+        <button class="sheet-close" data-close="fallback-paste-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-intro">Tap inside the box below and choose <strong>Paste</strong>. ClipStack saves it automatically the moment it lands.</p>
+        <textarea id="fallback-paste-input" rows="4" placeholder="Tap here → Paste..."></textarea>
+        <div class="sheet-actions">
+          <div class="spacer"></div>
+          <button class="btn btn-secondary" data-close="fallback-paste-modal" type="button">Cancel</button>
+          <button id="fallback-save-btn" class="btn btn-primary" type="button">Save Clip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Folders Sheet -->
+  <div id="folders-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folders-modal-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="folders-modal-title">Manage Folders</h2>
+        <button class="sheet-close" data-close="folders-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="sheet-body">
+        <form id="new-folder-form" class="inline-form">
+          <input id="new-folder-input" type="text" maxlength="20" placeholder="New folder name (e.g. Recipes, Travel)" required />
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+        <ul id="folders-manage-list" class="folders-manage-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup / iOS Shortcut / Backup Sheet -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="sheet sheet-tall">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="guide-modal-title">iPhone Setup & Data</h2>
+        <button class="sheet-close" data-close="guide-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="sheet-tabs" role="tablist">
+        <button class="sheet-tab active" data-tab="shortcut" role="tab" aria-selected="true" type="button">iOS Shortcut</button>
+        <button class="sheet-tab" data-tab="install" role="tab" aria-selected="false" type="button">Install App</button>
+        <button class="sheet-tab" data-tab="data" role="tab" aria-selected="false" type="button">Backup</button>
+      </div>
+      <div class="sheet-body sheet-scroll">
+        <!-- Tab: iOS Shortcut -->
+        <section id="tab-shortcut" class="tab-panel active">
+          <p class="sheet-intro">iOS blocks apps from silently reading the clipboard in the background. Use this 60-second Apple <strong>Shortcut</strong> to save anything to ClipStack via <strong>Back Tap</strong> or the <strong>Share Sheet</strong>.</p>
+
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Open the Shortcuts app</h3>
+              <p>Tap <strong>+</strong> to create a new shortcut and name it <em>Save to ClipStack</em>.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Add 3 quick actions</h3>
+              <ol class="action-recipe">
+                <li><strong>Get Clipboard</strong> (or receive Text/URLs from Share Sheet)</li>
+                <li><strong>URL Encode</strong> → select <em>Clipboard</em></li>
+                <li><strong>Open URLs</strong> → paste the URL below with <em>URL Encoded Text</em> at the end</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="url-box">
+            <label class="field-label" for="shortcut-base-url">Your Shortcut URL Template</label>
+            <input id="shortcut-base-url" type="url" readonly />
+            <div class="url-box-actions">
+              <button id="copy-shortcut-url" class="btn btn-primary btn-sm" type="button">Copy URL Prefix</button>
+              <button id="test-shortcut-btn" class="btn btn-secondary btn-sm" type="button">Test Import</button>
+            </div>
+            <p class="field-hint">Tip: Optional params supported: <code>&amp;folder=Work</code> and <code>&amp;pin=1</code></p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Trigger from anywhere with Back Tap</h3>
+              <p>Go to <strong>Settings → Accessibility → Touch → Back Tap → Double Tap</strong> and pick <em>Save to ClipStack</em>. Now double-tapping the back of your iPhone saves what you just copied.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: Install -->
+        <section id="tab-install" class="tab-panel">
+          <div id="install-status-banner" class="status-banner"></div>
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Open in Safari</h3>
+              <p>Make sure this app is opened in <strong>Safari</strong> on your iPhone (HTTPS host required for Home Screen apps and clipboard access).</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Tap the Share button</h3>
+              <p>Tap the square-with-arrow Share icon at the bottom of Safari.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Select "Add to Home Screen"</h3>
+              <p>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>. ClipStack launches full-screen offline like a native app with its own icon.</p>
+            </div>
+          </div>
+          <div class="privacy-note">
+            <strong>100% private & local:</strong> Every clip stays in your iPhone's browser storage. Nothing is sent to any server or cloud.
+          </div>
+        </section>
+
+        <!-- Tab: Backup & Settings -->
+        <section id="tab-data" class="tab-panel">
+          <label class="toggle-row">
+            <span>Skip exact duplicate clips</span>
+            <input id="setting-dedupe" type="checkbox" class="ios-switch" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Auto-sort links, code & contacts</span>
+            <input id="setting-autosort" type="checkbox" class="ios-switch" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Move copied clip to top</span>
+            <input id="setting-bump" type="checkbox" class="ios-switch" />
+          </label>
+
+          <div class="data-actions">
+            <button id="export-btn" class="btn btn-secondary btn-block" type="button">Export Backup (.json)</button>
+            <label class="btn btn-secondary btn-block file-btn">
+              Import Backup (.json)
+              <input id="import-input" type="file" accept="application/json,.json" hidden />
+            </label>
+            <button id="restore-samples-btn" class="btn btn-secondary btn-block" type="button">Load Sample Clips</button>
+            <button id="clear-unpinned-btn" class="btn btn-danger-outline btn-block" type="button">Clear Unpinned Clips</button>
+          </div>
+          <p class="field-hint center-text">Export regularly if you switch browsers or clear Safari website data.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message">Copied to clipboard</span>
+    <button id="toast-undo" class="toast-undo hidden" type="button">Undo</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
