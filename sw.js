@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clipstack-v2';
+const CACHE_NAME = 'clipstack-v3';
 const ASSETS = [
   './',
   './index.html',

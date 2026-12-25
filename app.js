@@ -498,47 +498,68 @@
     const isCopied = copiedId === c.id;
     const tagsHTML = c.tags.map((t) => `<button class="tag-pill" data-tag="${escapeAttr(t)}" type="button">#${escapeHTML(t)}</button>`).join('');
     return `
-      <article class="clip-card${isCopied ? ' copied' : ''}" data-id="${escapeAttr(c.id)}" tabindex="0" role="button" aria-label="Tap to copy clip">
-        <div class="clip-top">
-          <div class="clip-badges">
-            ${typeBadgeHTML(c.type, c.text)}
-            ${c.title ? `<span class="clip-title">${escapeHTML(c.title)}</span>` : ''}
-          </div>
-          <div class="clip-actions">
-            <button class="mini-btn${c.pinned ? ' pinned' : ''}" data-action="pin" data-id="${escapeAttr(c.id)}" type="button" aria-label="${c.pinned ? 'Unpin clip' : 'Pin clip'}" title="${c.pinned ? 'Unpin' : 'Pin'}">
-              <svg viewBox="0 0 24 24" fill="${c.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-              </svg>
-            </button>
-            <button class="mini-btn" data-action="edit" data-id="${escapeAttr(c.id)}" type="button" aria-label="Edit clip" title="Edit">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-              </svg>
-            </button>
-            <button class="mini-btn${isCopied ? ' copy-done' : ''}" data-action="copy" data-id="${escapeAttr(c.id)}" type="button" aria-label="Copy clip" title="Copy">
-              ${isCopied
-                ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>`
-                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`
-              }
-            </button>
-          </div>
+      <div class="clip-swipe-wrap" data-swipe-id="${escapeAttr(c.id)}">
+        <div class="clip-swipe-bg" aria-hidden="true">
+          <button class="swipe-delete-btn" data-action="delete" data-id="${escapeAttr(c.id)}" type="button" tabindex="-1" aria-label="Delete clip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+            <span>Delete</span>
+          </button>
         </div>
-        ${c.type === 'code'
-          ? `<div class="code-box"><p class="clip-content is-code">${escapeHTML(c.text)}</p></div>`
-          : `<p class="clip-content">${escapeHTML(c.text)}</p>`
-        }
-        <div class="clip-footer">
-          <div class="clip-tags">
-            ${activeFolder === 'all' || activeFolder === 'pinned' ? `<span class="folder-pill">${escapeHTML(c.folder)}</span>` : ''}
-            ${tagsHTML}
+        <article class="clip-card${isCopied ? ' copied' : ''}" data-id="${escapeAttr(c.id)}" tabindex="0" role="button" aria-label="Tap to copy clip">
+          <div class="clip-top">
+            <div class="clip-badges">
+              ${typeBadgeHTML(c.type, c.text)}
+              ${c.title ? `<span class="clip-title">${escapeHTML(c.title)}</span>` : ''}
+            </div>
+            <div class="clip-actions">
+              <button class="mini-btn${c.pinned ? ' pinned' : ''}" data-action="pin" data-id="${escapeAttr(c.id)}" type="button" aria-label="${c.pinned ? 'Unpin clip' : 'Pin clip'}" title="${c.pinned ? 'Unpin' : 'Pin'}">
+                <svg viewBox="0 0 24 24" fill="${c.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
+              <button class="mini-btn" data-action="edit" data-id="${escapeAttr(c.id)}" type="button" aria-label="Edit clip" title="Edit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
+              <button class="mini-btn${isCopied ? ' copy-done' : ''}" data-action="copy" data-id="${escapeAttr(c.id)}" type="button" aria-label="Copy clip" title="Copy">
+                ${isCopied
+                  ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>`
+                  : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`
+                }
+              </button>
+              <button class="mini-btn mini-btn-delete" data-action="delete" data-id="${escapeAttr(c.id)}" type="button" aria-label="Delete clip" title="Delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
+            </div>
           </div>
-          ${isCopied
-            ? '<span class="copy-hint-overlay">Copied!</span>'
-            : `<span class="clip-time">${formatRelativeTime(c.updatedAt || c.createdAt)}</span>`
+          ${c.type === 'code'
+            ? `<div class="code-box"><p class="clip-content is-code">${escapeHTML(c.text)}</p></div>`
+            : `<p class="clip-content">${escapeHTML(c.text)}</p>`
           }
-        </div>
-      </article>
+          <div class="clip-footer">
+            <div class="clip-tags">
+              ${activeFolder === 'all' || activeFolder === 'pinned' ? `<span class="folder-pill">${escapeHTML(c.folder)}</span>` : ''}
+              ${tagsHTML}
+            </div>
+            ${isCopied
+              ? '<span class="copy-hint-overlay">Copied!</span>'
+              : `<span class="clip-time">${formatRelativeTime(c.updatedAt || c.createdAt)}</span>`
+            }
+          </div>
+        </article>
+      </div>
     `;
   }
 
@@ -599,9 +620,26 @@
     }).join('');
   }
 
-  function openGuideModal(tab = 'shortcut') {
+  function updateShortcutURL() {
     const base = window.location.origin + window.location.pathname;
-    $('shortcut-base-url').value = `${base}?add=`;
+    const folder = $('shortcut-folder-select')?.value || '';
+    const pin = $('shortcut-pin-check')?.checked;
+    const params = [];
+    if (folder) params.push(`folder=${encodeURIComponent(folder)}`);
+    if (pin) params.push('pin=1');
+    const prefix = params.length ? `${base}?${params.join('&')}&add=` : `${base}?add=`;
+    $('shortcut-base-url').value = prefix;
+  }
+
+  function openGuideModal(tab = 'shortcut') {
+    const folderSel = $('shortcut-folder-select');
+    if (folderSel) {
+      const prev = folderSel.value;
+      folderSel.innerHTML = `<option value="">Auto-sort folder</option>` +
+        allFolderNames().map((name) => `<option value="${escapeAttr(name)}">${escapeHTML(name)}</option>`).join('');
+      if (prev && allFolderNames().includes(prev)) folderSel.value = prev;
+    }
+    updateShortcutURL();
     $('setting-dedupe').checked = state.settings.dedupe;
     $('setting-autosort').checked = state.settings.autoSort;
     $('setting-bump').checked = state.settings.bumpOnCopy;
@@ -702,6 +740,30 @@
       openModal('folders-modal');
     });
 
+    // Touch swipe-to-delete state
+    let swipeState = null;
+    let suppressCardClickUntil = 0;
+
+    function closeAllRevealedSwipes(exceptWrap = null) {
+      clipFeed.querySelectorAll('.clip-swipe-wrap.is-revealed').forEach((wrap) => {
+        if (wrap === exceptWrap) return;
+        wrap.classList.remove('is-revealed', 'is-swiping');
+        const c = wrap.querySelector('.clip-card');
+        if (c) c.style.transform = '';
+      });
+    }
+
+    function deleteClipAnimated(id) {
+      const wrap = clipFeed.querySelector(`.clip-swipe-wrap[data-swipe-id="${CSS.escape(id)}"]`);
+      const card = wrap?.querySelector('.clip-card');
+      if (card) {
+        card.classList.add('is-deleting');
+        setTimeout(() => deleteClip(id), 170);
+      } else {
+        deleteClip(id);
+      }
+    }
+
     // Clip card interactions (event delegation)
     clipFeed.addEventListener('click', (e) => {
       const tagBtn = e.target.closest('[data-tag]');
@@ -725,15 +787,95 @@
           openClipModal(clip);
         } else if (action === 'copy') {
           copyToClipboard(clip.text, clip.id);
+        } else if (action === 'delete') {
+          deleteClipAnimated(id);
         }
         return;
       }
+      if (Date.now() < suppressCardClickUntil) return;
       const card = e.target.closest('.clip-card');
       if (card) {
+        const wrap = card.closest('.clip-swipe-wrap');
+        if (wrap && wrap.classList.contains('is-revealed')) {
+          closeAllRevealedSwipes();
+          return;
+        }
         const clip = state.clips.find((c) => c.id === card.dataset.id);
         if (clip) copyToClipboard(clip.text, clip.id);
       }
     });
+
+    clipFeed.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      if (e.target.closest('[data-action], [data-tag]')) return;
+      const card = e.target.closest('.clip-card');
+      if (!card) return;
+      const wrap = card.closest('.clip-swipe-wrap');
+      closeAllRevealedSwipes(wrap);
+      const t = e.touches[0];
+      const alreadyOpen = wrap.classList.contains('is-revealed');
+      swipeState = {
+        card,
+        wrap,
+        id: card.dataset.id,
+        startX: t.clientX,
+        startY: t.clientY,
+        baseX: alreadyOpen ? -84 : 0,
+        dx: 0,
+        axis: null,
+        buzzed: false,
+      };
+    }, { passive: true });
+
+    clipFeed.addEventListener('touchmove', (e) => {
+      if (!swipeState || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const moveX = t.clientX - swipeState.startX;
+      const moveY = t.clientY - swipeState.startY;
+      if (!swipeState.axis) {
+        if (Math.abs(moveX) < 8 && Math.abs(moveY) < 8) return;
+        swipeState.axis = Math.abs(moveX) > Math.abs(moveY) ? 'x' : 'y';
+        if (swipeState.axis === 'x') {
+          swipeState.card.classList.add('is-dragging');
+          swipeState.wrap.classList.add('is-swiping');
+        }
+      }
+      if (swipeState.axis !== 'x') return;
+      const raw = swipeState.baseX + moveX;
+      const clamped = Math.min(0, Math.max(-210, raw));
+      swipeState.dx = clamped;
+      swipeState.card.style.transform = `translateX(${clamped}px)`;
+      if (clamped <= -155 && !swipeState.buzzed) {
+        swipeState.buzzed = true;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(14); } catch (_) {}
+        }
+      } else if (clamped > -155 && swipeState.buzzed) {
+        swipeState.buzzed = false;
+      }
+    }, { passive: true });
+
+    const endSwipe = () => {
+      if (!swipeState) return;
+      const { card, wrap, id, dx, axis } = swipeState;
+      swipeState = null;
+      if (axis !== 'x') return;
+      suppressCardClickUntil = Date.now() + 260;
+      card.classList.remove('is-dragging');
+      if (dx <= -155) {
+        deleteClipAnimated(id);
+      } else if (dx <= -56) {
+        wrap.classList.add('is-revealed');
+        wrap.classList.remove('is-swiping');
+        card.style.transform = 'translateX(-84px)';
+      } else {
+        wrap.classList.remove('is-revealed', 'is-swiping');
+        card.style.transform = '';
+      }
+    };
+
+    clipFeed.addEventListener('touchend', endSwipe, { passive: true });
+    clipFeed.addEventListener('touchcancel', endSwipe, { passive: true });
 
     clipFeed.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.classList.contains('clip-card')) {
@@ -825,8 +967,23 @@
       tab.addEventListener('click', () => switchGuideTab(tab.dataset.tab));
     });
 
+    $('shortcut-folder-select')?.addEventListener('change', updateShortcutURL);
+    $('shortcut-pin-check')?.addEventListener('change', updateShortcutURL);
+
     $('copy-shortcut-url').addEventListener('click', () => {
       copyToClipboard($('shortcut-base-url').value);
+    });
+
+    $('copy-pinned-menu-btn')?.addEventListener('click', () => {
+      const pinned = state.clips.filter((c) => c.pinned);
+      const source = pinned.length ? pinned : state.clips.slice(0, 10);
+      if (!source.length) {
+        showToast('No clips saved yet');
+        return;
+      }
+      const lines = source.map((c) => c.text.replace(/\r?\n+/g, ' ').trim()).filter(Boolean);
+      copyToClipboard(lines.join('\n'));
+      showToast(`Copied ${lines.length} ${pinned.length ? 'pinned ' : ''}${lines.length === 1 ? 'clip' : 'clips'} (1 per line)`);
     });
 
     $('test-shortcut-btn').addEventListener('click', () => {

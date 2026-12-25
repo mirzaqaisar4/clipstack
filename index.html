@@ -199,7 +199,8 @@
       <div class="sheet-body sheet-scroll">
         <!-- Tab: iOS Shortcut -->
         <section id="tab-shortcut" class="tab-panel active">
-          <p class="sheet-intro">iOS blocks apps from silently reading the clipboard in the background. Use this 60-second Apple <strong>Shortcut</strong> to save anything to ClipStack via <strong>Back Tap</strong> or the <strong>Share Sheet</strong>.</p>
+          <div class="recipe-heading">Recipe 1 — Save what you copy (Double Back Tap)</div>
+          <p class="sheet-intro">Save your current clipboard straight into ClipStack from any app without opening it first.</p>
 
           <div class="step-card">
             <div class="step-num">1</div>
@@ -221,22 +222,51 @@
           </div>
 
           <div class="url-box">
-            <label class="field-label" for="shortcut-base-url">Your Shortcut URL Template</label>
+            <label class="field-label" for="shortcut-base-url">Shortcut URL Builder</label>
+            <div class="shortcut-options">
+              <select id="shortcut-folder-select" aria-label="Target folder">
+                <option value="">Auto-sort folder</option>
+              </select>
+              <label class="shortcut-pin-toggle">
+                <input id="shortcut-pin-check" type="checkbox" />
+                <span>Auto-pin</span>
+              </label>
+            </div>
             <input id="shortcut-base-url" type="url" readonly />
             <div class="url-box-actions">
               <button id="copy-shortcut-url" class="btn btn-primary btn-sm" type="button">Copy URL Prefix</button>
               <button id="test-shortcut-btn" class="btn btn-secondary btn-sm" type="button">Test Import</button>
             </div>
-            <p class="field-hint">Tip: Optional params supported: <code>&amp;folder=Work</code> and <code>&amp;pin=1</code></p>
+            <p class="field-hint">Tip: In <strong>Open URLs</strong>, put the <em>URL Encoded Text</em> variable right after <code>add=</code>.</p>
           </div>
 
           <div class="step-card">
             <div class="step-num">3</div>
             <div>
-              <h3>Trigger from anywhere with Back Tap</h3>
-              <p>Go to <strong>Settings → Accessibility → Touch → Back Tap → Double Tap</strong> and pick <em>Save to ClipStack</em>. Now double-tapping the back of your iPhone saves what you just copied.</p>
+              <h3>Bind Double Back Tap</h3>
+              <p>Go to <strong>Settings → Accessibility → Touch → Back Tap → Double Tap</strong> and pick <em>Save to ClipStack</em>.</p>
             </div>
           </div>
+
+          <hr class="recipe-divider" />
+
+          <div class="recipe-heading">Recipe 2 — Pop-up clip menu inside any app</div>
+          <p class="sheet-intro">Want a quick menu of your favorite clips over WhatsApp, Instagram, or Notes without leaving the app? Create a second Shortcut bound to <strong>Triple Back Tap</strong> (or the Action Button):</p>
+
+          <div class="step-card">
+            <div class="step-num">★</div>
+            <div>
+              <h3>Add 4 quick actions</h3>
+              <ol class="action-recipe">
+                <li><strong>Text</strong> → paste your favorite clips, one per line</li>
+                <li><strong>Split Text</strong> → split <em>Text</em> by <em>New Lines</em></li>
+                <li><strong>Choose from List</strong> → pick from <em>Split Text</em></li>
+                <li><strong>Copy to Clipboard</strong> → copy <em>Chosen Item</em></li>
+              </ol>
+              <button id="copy-pinned-menu-btn" class="btn btn-secondary btn-sm recipe-btn" type="button">Copy My Pinned Clips (1 per line)</button>
+            </div>
+          </div>
+          <p class="field-hint">Whenever you triple-tap the back of your iPhone, a pop-up list appears — tap one clip, then press <strong>Paste</strong>.</p>
         </section>
 
         <!-- Tab: Install -->
@@ -252,8 +282,8 @@
           <div class="step-card">
             <div class="step-num">2</div>
             <div>
-              <h3>Tap the Share button</h3>
-              <p>Tap the square-with-arrow Share icon at the bottom of Safari.</p>
+              <h3>Tap Share (or ⋯ → Share)</h3>
+              <p>On newer iOS Safari layouts, tap the <strong>⋯</strong> button next to the address bar, then tap <strong>Share</strong> (square with upward arrow).</p>
             </div>
           </div>
           <div class="step-card">
